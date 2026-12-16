@@ -1,0 +1,65 @@
+name: render
+run-name: "render ${{ inputs.project }} (${{ inputs.composition }} x${{ inputs.chunks }})"
+on:
+  workflow_dispatch:
+    inputs:
+      project: { description: "folder in projects/", required: true }
+      composition: { description: "Remotion composition id", default: "Reel" }
+      chunks: { description: "parallel chunk jobs", default: "6" }
+      props: { description: "props file inside projects/<project>/", default: "props.json" }
+      entry: { description: "Remotion entry point", default: "src/index.ts" }
+      concurrency: { description: "remotion --concurrency per chunk", default: "2" }
+env:
+  P: projects/${{ inputs.project }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ranges: ${{ steps.m.outputs.ranges }}
+      frames: ${{ steps.m.outputs.frames }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - id: nm
+        uses: actions/cache@v4
+        with: { path: node_modules, key: "nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}" }
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund && npx remotion browser ensure
+      - run: ./stage.sh "${{ inputs.project }}"
+      - id: m
+        run: |
+          N=$(npx remotion compositions "${{ inputs.entry }}" --props="$P/${{ inputs.props }}" 2>/dev/null | awk -v c="${{ inputs.composition }}" '$1==c {print $4}')
+          [ -n "$N" ] || { echo "composition ${{ inputs.composition }} not found"; exit 1; }
+          R=$(python3 -c "import json;n=$N;k=min(int('${{ inputs.chunks }}'),n);b=[n*i//k for i in range(k+1)];print(json.dumps([{'i':i,'r':f'{b[i]}-{b[i+1]-1}'} for i in range(k)]))")
+          echo "frames=$N" >> "$GITHUB_OUTPUT"; echo "ranges=$R" >> "$GITHUB_OUTPUT"; echo "$N frames -> $R"
+  chunk:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy: { matrix: { c: "${{ fromJson(needs.plan.outputs.ranges) }}" }, fail-fast: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - id: nm
+        uses: actions/cache@v4
+        with: { path: node_modules, key: "nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}" }
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund && npx remotion browser ensure
+      - run: ./stage.sh "${{ inputs.project }}"
+      - run: |
+          npx remotion render "${{ inputs.entry }}" "${{ inputs.composition }}" "part_$(printf %03d ${{ matrix.c.i }}).mp4" \
+            --frames=${{ matrix.c.r }} --props="$P/${{ inputs.props }}" --concurrency=${{ inputs.concurrency }} --muted --log=warn
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.c.i }}", path: "part_*.mp4", retention-days: 1 }
+  join:
+    needs: [plan, chunk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null
+      - uses: actions/download-artifact@v4
+        with: { pattern: "part-*", merge-multiple: true }
+      - run: ./join.sh "$P" "${{ inputs.project }}.mp4" ${{ needs.plan.outputs.frames }} $(ls part_*.mp4 | sort)
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ inputs.project }}", path: "${{ inputs.project }}.mp4", retention-days: 7 }

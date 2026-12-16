@@ -1,0 +1,14 @@
+node_modules/
+out/
+*.log
+.env
+.env.*
+*.pem
+*.key
+secrets*
+**/jobpoller/**
+**/applications/**
+**/resume*
+**/raw/**
+part*.mp4
+.DS_Store
