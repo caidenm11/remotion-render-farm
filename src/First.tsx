@@ -64,7 +64,7 @@ export const FirstFrame: React.FC<{ f: FF; tall: boolean; t?: number }> = ({ f, 
   const push = 1 + Math.min(tt, 4) * 0.012
   return (
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 55%, #4A3F35 0%, #241E19 60%, #120F0C 100%)' }}>
-      <div style={{ position: 'absolute', left: tall ? 64 : 70, right: tall ? 64 : 70, top: tall ? 236 : 76, fontFamily: DISPLAY, fontWeight: 900, fontSize: tall ? 92 : 84, lineHeight: 0.98, letterSpacing: '-0.035em', color: '#FFFFFF', whiteSpace: 'pre-line', textShadow: '0 4px 24px rgba(0,0,0,0.5)' }}>{f.headline}</div>
+      <div style={{ position: 'absolute', left: tall ? 64 : 70, right: tall ? 64 : 70, top: tall ? 252 : 76, fontFamily: DISPLAY, fontWeight: 900, fontSize: tall ? 92 : 84, lineHeight: 0.98, letterSpacing: '-0.035em', color: '#FFFFFF', whiteSpace: 'pre-line', textShadow: '0 4px 24px rgba(0,0,0,0.5)' }}>{f.headline}</div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: tall ? 540 : 340, display: 'flex', justifyContent: 'center', transform: `scale(${push})` }}>
         {f.peek && f.variant !== 'split' && <div style={{ position: 'absolute', left: tall ? 150 : 140, top: tall ? -70 : -50, width: tall ? 860 : 820, height: tall ? 400 : 330, background: 'linear-gradient(160deg,#FAF8F2,#E9E4D8)', borderRadius: 6, transform: 'rotate(5deg)', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', padding: '22px 30px', fontFamily: SANS, fontSize: tall ? 30 : 26, color: INK2 }}>{f.peek}</div>}
         {f.variant === 'split' ? <div style={{ width: tall ? 920 : 900 }}><Split f={f} tall={tall} t={tt} /></div> : <Doc f={f} w={tall ? 900 : 880} fs={tall ? 40 : 32} t={tt} />}

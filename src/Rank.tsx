@@ -161,7 +161,7 @@ export const RankReel: React.FC<RankProps> = (p) => {
               <div style={{ fontWeight: 800, fontSize: 42, flex: 1 }}>{r.city} <span style={{ fontFamily: SANS, fontWeight: 400, fontSize: 22, color: INK2 }}>{r.n} postings</span></div>
               <div style={{ fontWeight: 900, fontSize: win ? 60 : 48, color: win ? BLUE : INK, fontVariantNumeric: 'tabular-nums' }}>{k > 0 ? cur(r, r.left * k) : ''}</div>
             </div>
-            <div style={{ marginTop: 8 }}><Bar r={r} w={936 * (r.pay / max)} max={r.pay} h={40} p={k} /></div>
+            <div style={{ marginTop: 8 }}><Bar r={r} w={936 * (r.pay / max)} max={r.pay} h={40} p={Math.max(k, interpolate(t, [1.0 + i * 0.08, 1.7 + i * 0.08], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease }))} /></div>
           </div>
         )
       })}
@@ -171,8 +171,8 @@ export const RankReel: React.FC<RankProps> = (p) => {
         </div>
       )}
       <div style={{ position: 'absolute', left: 72, right: 120, top: 1462, fontFamily: SANS, fontSize: 20, lineHeight: 1.3, color: INK2 }}>{p.copy.source}</div>
-      {(p.copy as any).ff && t < at('r3') && (
-        <AbsoluteFill style={{ opacity: interpolate(t, [at('r3') - 0.25, at('r3')], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
+      {(p.copy as any).ff && t < 1.0 && (
+        <AbsoluteFill style={{ opacity: interpolate(t, [0.8, 1.0], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), transform: `translateY(${interpolate(t, [0.8, 1.0], [0, -420], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.cubic) })}px) scale(${interpolate(t, [0.8, 1.0], [1, 1.08], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })})` }}>
           <FirstFrame f={(p.copy as any).ff} tall t={t} />
           <div style={{ position: 'absolute', left: 72, right: 120, top: 1500, fontFamily: SANS, fontSize: 20, lineHeight: 1.3, color: '#C9C2B6' }}>{p.copy.source}</div>
         </AbsoluteFill>

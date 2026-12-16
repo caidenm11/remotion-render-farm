@@ -280,7 +280,7 @@ export const Reel: React.FC<Props> = (p) => {
       {/* Split screen */}
       {p.cities.map((c, i) => {
         const x = 72 + i * 450
-        const gross = interpolate(t, [0.2, 1.8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease })
+        const gross = interpolate(t, [(p.copy as any).ff ? 1.0 : 0.2, (p.copy as any).ff ? 1.7 : 1.8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease })
         const cuts = { federal: prog('federal'), payroll: prog('payroll'), state: prog('state'), rent: prog('rent', 0.9) }
         const remaining = c.monthly.gross * gross - c.monthly.federal * cuts.federal - c.monthly.payroll * cuts.payroll - c.monthly.state * cuts.state - c.monthly.rent * cuts.rent
         const isWin = i === winIdx
@@ -335,8 +335,8 @@ export const Reel: React.FC<Props> = (p) => {
       )}
       <div style={{ position: 'absolute', left: 72, right: 120, top: 1462, fontFamily: SANS, fontSize: 20, lineHeight: 1.3, color: INK2, opacity: 0.95 }}>{p.copy.source}</div>
       {(p.copy as any).logo && !(p.copy as any).hero && <div style={{ position: 'absolute', right: 72, top: 600 }}><Logo src={(p.copy as any).logo} size={44} /></div>}
-      {(p.copy as any).ff && t < at('gross') && (
-        <AbsoluteFill style={{ opacity: interpolate(t, [at('gross') - 0.25, at('gross')], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
+      {(p.copy as any).ff && t < 1.0 && (
+        <AbsoluteFill style={{ opacity: interpolate(t, [0.8, 1.0], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), transform: `translateY(${interpolate(t, [0.8, 1.0], [0, -420], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.cubic) })}px) scale(${interpolate(t, [0.8, 1.0], [1, 1.08], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })})` }}>
           <FirstFrame f={(p.copy as any).ff} tall t={t} />
           <div style={{ position: 'absolute', left: 72, right: 120, top: 1500, fontFamily: SANS, fontSize: 20, lineHeight: 1.3, color: '#C9C2B6' }}>{p.copy.source}</div>
         </AbsoluteFill>
